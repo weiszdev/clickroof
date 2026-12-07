@@ -4,6 +4,24 @@
 
 ---
 
+## Run the walkthrough
+
+The phone demo is one static page, `walkthrough/index.html`. It does not use a backend, an API key, or a paid service. Every measurement, price, and time on it is example data.
+
+From the repo root:
+
+```bash
+python3 -m http.server 8765
+```
+
+Open http://127.0.0.1:8765/ — the root page sends you to the walkthrough. You can also open `walkthrough/index.html` directly in a browser.
+
+Click **Next** through six screens: address, roof, shingle, price, lock, and the roofer’s signed job. **Back** returns to the previous screen.
+
+The earlier marketing page is still at `public/index.html`. The earlier contractor portal is still at `contractor-portal/index.html`.
+
+---
+
 ## Overview
 
 ClickRoof is a national marketplace platform that connects homeowners with pre-vetted roofing contractors through a seamless, instant-quote, deposit-first buying experience. No salespeople. No waiting. No runaround.
@@ -16,10 +34,12 @@ Inspired by **Jon Roise / Capital Exteriors** — Bismarck, ND — founded 2006.
 
 ```
 clickroof/
+├── walkthrough/
+│   └── index.html              # Phone walkthrough (example data only)
 ├── public/
-│   └── index.html              # Consumer-facing public website
+│   └── index.html              # Earlier consumer-facing marketing page
 ├── contractor-portal/
-│   └── index.html              # Contractor backend dashboard
+│   └── index.html              # Earlier contractor portal mock
 ├── docs/
 │   ├── BUSINESS_PLAN.md        # Full business plan, revenue model, market research
 │   └── DECISIONS.md            # All design & architecture decisions with rationale
@@ -30,8 +50,9 @@ clickroof/
 
 ## Live Preview
 
-Open `public/index.html` in any browser to see the consumer site.
-Open `contractor-portal/index.html` to see the contractor portal.
+Open the repo root or `walkthrough/index.html` for the phone walkthrough.
+`public/index.html` is the earlier marketing page.
+`contractor-portal/index.html` is the earlier contractor portal mock.
 
 ---
 
