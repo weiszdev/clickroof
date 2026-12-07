@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B2430" />
+  <title>ClickRoof walkthrough — Bismarck–Mandan demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2430'/%3E%3Cpath d='M5 16 L16 7 L27 16' fill='none' stroke='%23E0A020' stroke-width='2'/%3E%3Cpath d='M9 15.5 V25 H23 V15.5' fill='none' stroke='%23E0A020' stroke-width='2'/%3E%3C/svg%3E" />
+  <meta name="description" content="A two-minute example of ClickRoof: address, roof, shingle, price, lock, and the roofer’s signed job. All figures are example data." />
+  <style>
+    :root {
+      --paper: #F3EEE4;
+      --paper-deep: #E6DFD2;
+      --card: #FFFCF6;
+      --ink: #1B2430;
+      --muted: #3E4854;
+      --faint: #5C6770;
+      --line: #DDD2C2;
+      --amber: #E0A020;
+      --amber-deep: #8A5A08;
+      --navy: #1B2430;
+      --green: #1E6B45;
+      --green-soft: #E6F3EB;
+      --shadow: 0 10px 30px rgba(27, 36, 48, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: #D9D2C4;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible {
+      outline: 3px solid var(--amber-deep);
+      outline-offset: 2px;
+    }
+    section h1:focus { outline: none; }
+
+    .phone {
+      width: min(100%, 430px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 18px 8px;
+      background: var(--paper);
+      border-bottom: 1px solid transparent;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mark {
+      width: 34px; height: 34px; flex: none;
+      background: var(--navy); color: var(--amber);
+      border-radius: 8px;
+      display: grid; place-items: center;
+    }
+    .logo {
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .logo span { color: var(--amber-deep); }
+    .brand small {
+      display: block;
+      margin-top: 3px;
+      color: var(--faint);
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+    }
+    .chip {
+      flex: none;
+      border: 1px solid var(--amber-deep);
+      color: var(--amber-deep);
+      background: #F8E7C4;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    body[data-who="roofer"] .top {
+      background: var(--navy);
+      color: var(--paper);
+    }
+    body[data-who="roofer"] .logo span { color: var(--amber); }
+    body[data-who="roofer"] .brand small { color: #C9C2B4; }
+    body[data-who="roofer"] .mark { background: var(--amber); color: var(--navy); }
+    body[data-who="roofer"] .chip {
+      background: transparent;
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .meter-wrap { padding: 8px 18px 0; }
+    .meter {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .meter li {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--paper-deep);
+    }
+    .meter li.on { background: var(--amber-deep); }
+    .meter li.done { background: var(--navy); }
+    body[data-who="roofer"] .meter li.done { background: #8A93A3; }
+    body[data-who="roofer"] .meter li.on { background: var(--amber); }
+    .meter-caption {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    .meter-caption b { color: var(--ink); font-weight: 750; }
+    body[data-who="roofer"] .meter-wrap { background: var(--navy); }
+    body[data-who="roofer"] .meter-caption { color: #C9C2B4; }
+    body[data-who="roofer"] .meter-caption b { color: white; }
+
+    main {
+      flex: 1;
+      padding: 10px 18px 4px;
+    }
+    section h1 {
+      margin: 0;
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-weight: 700;
+      font-size: 1.7rem;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+    section h1::after {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 3px;
+      margin-top: 8px;
+      background: var(--amber);
+      border-radius: 2px;
+    }
+    .lead {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .who {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-deep);
+    }
+
+    label.field { display: block; margin-top: 18px; }
+    .field span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      font-size: 16px;
+    }
+    input[type="text"]:focus { border-color: var(--ink); }
+    .text-btn {
+      margin-top: 10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--amber-deep);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .error {
+      min-height: 1.2em;
+      margin: 8px 0 0;
+      color: #8C2F2F;
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+    .note {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .note strong { color: var(--ink); }
+    .note a { color: var(--amber-deep); }
+
+    .house {
+      margin-top: 16px;
+      background: #E7F0F2;
+      border-radius: 16px;
+      border: 1px solid #D3E0E4;
+      overflow: hidden;
+    }
+    .house svg { display: block; width: 100%; height: auto; }
+    .house figcaption {
+      padding: 8px 12px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--card);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .stat .k {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .stat .v {
+      display: block;
+      margin-top: 2px;
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .stat .s { display: block; color: var(--muted); font-size: 0.78rem; }
+    .pitch-row { display: flex; align-items: center; gap: 8px; }
+    .sure { grid-column: 1 / -1; }
+    .meter-sure {
+      margin-top: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--paper-deep);
+      overflow: hidden;
+    }
+    .meter-sure span {
+      display: block;
+      width: 62%;
+      height: 100%;
+      background: linear-gradient(90deg, #C4A574, var(--amber-deep));
+    }
+
+    .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .choice {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+    }
+    .choice:has(input:checked) {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .choice input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--ink); }
+    .swatch {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid rgba(27, 36, 48, 0.25);
+    }
+    .swatch.three { background: repeating-linear-gradient(-18deg, #8D8073 0 6px, #6E6358 6px 8px); }
+    .swatch.arch { background: repeating-linear-gradient(-12deg, #5C4A3A 0 7px, #3E3128 7px 9px); }
+    .swatch.impact { background: repeating-linear-gradient(-12deg, #3E4C59 0 7px, #2A3540 7px 9px); }
+    .choice .body { flex: 1; min-width: 0; }
+    .choice .name { font-weight: 750; display: block; }
+    .choice .meta { display: block; color: var(--muted); font-size: 0.82rem; }
+    .choice .rate {
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+      color: var(--amber-deep);
+      font-size: 0.85rem;
+      text-align: right;
+    }
+    h2 {
+      margin: 12px 0 0;
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 1.08rem;
+    }
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 8px;
+      padding: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+    }
+    .check:has(input:checked) { border-color: var(--ink); }
+    .check input { width: 1.15rem; height: 1.15rem; margin-top: 2px; accent-color: var(--ink); }
+    .check b { display: block; }
+    .check span { display: block; color: var(--muted); font-size: 0.82rem; }
+
+    .price-hero {
+      margin-top: 14px;
+      padding: 14px 14px 12px;
+      background: var(--navy);
+      color: var(--paper);
+      border-radius: 16px;
+    }
+    .price-hero .k {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-weight: 750;
+    }
+    .price-hero .num {
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .price-hero p { margin: 6px 0 0; color: #D9D3C7; font-size: 0.82rem; }
+    .roofer .place { color: var(--faint); font-size: 0.78rem; }
+    .roofer .ask {
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recap {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .recap li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+    .recap li:first-child { border-top: 0; }
+    .recap .k { color: var(--faint); }
+    .recap .v { font-weight: 700; text-align: right; max-width: 65%; overflow-wrap: anywhere; }
+
+    .locked-flag {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 750;
+      font-size: 0.9rem;
+    }
+
+    .job {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .job .tag {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .job h2 { margin: 6px 0 0; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .job .scope { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .job .job-price {
+      margin: 8px 0 0;
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hours { margin-top: 12px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 5.6rem 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+    .track {
+      height: 10px;
+      background: var(--paper-deep);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      background: var(--navy);
+      border-radius: 99px;
+      min-width: 8px;
+    }
+    .track i.short { background: var(--green); }
+    .fee {
+      width: 100%;
+      margin-top: 8px;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .fee th, .fee td { padding: 6px 12px; font-weight: 650; }
+    .fee th { text-align: left; font-weight: 600; color: var(--muted); }
+    .fee td { text-align: right; font-variant-numeric: tabular-nums; }
+    .fee tr + tr th, .fee tr + tr td { border-top: 1px solid var(--line); }
+    .fee .keep th, .fee .keep td {
+      font-family: Cambria, "Liberation Serif", Georgia, serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .fine { margin: 6px 0 0; color: var(--muted); font-size: 0.8rem; }
+    .fine b { color: var(--ink); }
+    .links { margin: 14px 0 0; font-size: 0.8rem; }
+    .links a { color: var(--amber-deep); }
+
+    .nav {
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(243, 238, 228, 0.96);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .nav button {
+      flex: 1;
+      min-height: 50px;
+      border-radius: 12px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      font-weight: 750;
+    }
+    .nav button:disabled { opacity: 0.35; cursor: default; }
+    .nav .go {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--navy);
+    }
+    .nav .go:disabled { background: var(--paper-deep); border-color: var(--line); }
+  </style>
+</head>
+<body data-who="homeowner">
+  <div class="phone">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
+            <path d="M1 8 L11 1 L21 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 7.2 V15 H18 V7.2" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo">Click<span>Roof</span></div>
+          <small>Bismarck–Mandan pilot</small>
+        </div>
+      </div>
+      <div class="chip">Example data</div>
+    </header>
+
+    <div class="meter-wrap">
+      <ol class="meter" id="meter" aria-hidden="true">
+        <li></li><li></li><li></li><li></li><li></li><li></li>
+      </ol>
+      <p class="meter-caption" id="meterCaption" aria-live="polite"></p>
+    </div>
+
+    <main>
+      <section id="address" aria-labelledby="h-address">
+        <p class="who">Homeowner</p>
+        <h1 id="h-address">Enter an address</h1>
+        <p class="lead">A homeowner starts here and, two minutes later, a roofer has a signed job. This page is a walkthrough. Nothing is looked up.</p>
+        <label class="field">
+          <span>Street address</span>
+          <input id="addressInput" type="text" autocomplete="street-address" enterkeyhint="go" value="412 Example Lane, Bismarck, ND 58501" />
+        </label>
+        <button type="button" class="text-btn" id="useExample">Use the example address</button>
+        <p class="error" id="addressError" role="alert"></p>
+        <p class="note"><strong>Pilot market.</strong> Bismarck–Mandan, North Dakota. The next screen uses one sample roof for whatever you type. Earlier pages are still here: <a href="../public/index.html">marketing site</a> · <a href="../contractor-portal/index.html">contractor portal</a>.</p>
+      </section>
+
+      <section id="roof" hidden aria-labelledby="h-roof">
+        <p class="who">Homeowner</p>
+        <h1 id="h-roof">Is this the roof?</h1>
+        <p class="lead">Example size, pitch, and confidence. The same sample roof for every address — nothing was measured.</p>
+        <figure class="house">
+          <svg viewBox="0 36 360 124" role="img" aria-label="Example drawing of a hip roof, not a photo of the address">
+            <rect width="360" height="168" fill="#E7F0F2"/>
+            <rect y="128" width="360" height="40" fill="#E3ECD4"/>
+            <rect x="92" y="96" width="176" height="48" fill="#F7F1E4" stroke="#1B2430" stroke-width="2"/>
+            <rect x="168" y="112" width="24" height="32" fill="#1B2430"/>
+            <rect x="112" y="108" width="28" height="18" fill="#F6D56A" stroke="#1B2430" stroke-width="1.5"/>
+            <rect x="220" y="108" width="28" height="18" fill="#F6D56A" stroke="#1B2430" stroke-width="1.5"/>
+            <polygon points="70,98 180,42 290,98" fill="#C4841D" stroke="#1B2430" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="180,42 290,98 250,98 180,64" fill="#A56C12" stroke="#1B2430" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M180 42 L180 64" stroke="#1B2430" stroke-width="1.5"/>
+          </svg>
+          <figcaption>Example drawing of a 4-plane hip. Not a photo, and not this address.</figcaption>
+        </figure>
+        <div class="stats">
+          <div class="stat">
+            <span class="k">Example size</span>
+            <span class="v">24.7 sq</span>
+            <span class="s">2,470 sq ft of roof</span>
+          </div>
+          <div class="stat">
+            <span class="k">Example pitch</span>
+            <span class="v pitch-row">
+              <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true">
+                <path d="M2 22 L18 4 L34 22" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M18 22 V4" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+              </svg>
+              6/12
+            </span>
+            <span class="s">6 inches of rise per foot</span>
+          </div>
+          <div class="stat">
+            <span class="k">Example shape</span>
+            <span class="v">4 planes</span>
+            <span class="s">Simple hip</span>
+          </div>
+          <div class="stat sure">
+            <span class="k">How sure — example</span>
+            <span class="v">Medium</span>
+            <div class="meter-sure" aria-hidden="true"><span></span></div>
+            <span class="s">Enough to show a price, and to say the price can move. Not a survey.</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="shingle" hidden aria-labelledby="h-shingle">
+        <p class="who">Homeowner</p>
+        <h1 id="h-shingle">Pick a shingle</h1>
+        <p class="lead">Example prices per square (100 sq ft). One layer of tear-off is included in each.</p>
+        <div class="choices" role="radiogroup" aria-label="Example shingle">
+          <label class="choice">
+            <input type="radio" name="shingle" value="three" />
+            <i class="swatch three" aria-hidden="true"></i>
+            <span class="body">
+              <span class="name">3-tab asphalt</span>
+              <span class="meta">Example class, 15–20 yr</span>
+            </span>
+            <span class="rate">$450</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="shingle" value="arch" checked />
+            <i class="swatch arch" aria-hidden="true"></i>
+            <span class="body">
+              <span class="name">Architectural</span>
+              <span class="meta">Example class, 25–30 yr</span>
+            </span>
+            <span class="rate">$580</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="shingle" value="impact" />
+            <i class="swatch impact" aria-hidden="true"></i>
+            <span class="body">
+              <span class="name">Impact-resistant</span>
+              <span class="meta">Example class, hail-rated</span>
+            </span>
+            <span class="rate">$740</span>
+          </label>
+        </div>
+        <h2>Options</h2>
+        <label class="check">
+          <input type="checkbox" id="ice" />
+          <span>
+            <b>Ice and water shield <span style="color:var(--amber-deep)">+$680</span></b>
+            <span>Eaves and valleys. Often part of a Bismarck roof, not an extra. It is a switch here so the price can move.</span>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="ridge" />
+          <span>
+            <b>Ridge vent <span style="color:var(--amber-deep)">+$390</span></b>
+            <span>Example add-on along the ridge.</span>
+          </span>
+        </label>
+      </section>
+
+      <section id="price" hidden aria-labelledby="h-price">
+        <p class="who">Homeowner</p>
+        <h1 id="h-price">Price and roofer</h1>
+        <p class="lead">An instant example price, then a choice of roofers. A listing is free. The roofer pays 5% only if the job is signed.</p>
+        <div class="price-hero">
+          <div class="k">Example price</div>
+          <div class="num" id="heroPrice">$14,330</div>
+          <p id="formula">Example math appears here.</p>
+        </div>
+        <div class="choices" role="radiogroup" aria-label="Example roofer">
+          <label class="choice roofer">
+            <input type="radio" name="roofer" value="capital" checked />
+            <span class="body">
+              <span class="name">Capital Exteriors</span>
+              <span class="meta">Bismarck · pilot shop · example price, not their bid</span>
+            </span>
+            <span class="ask" data-ask="capital">$14,330</span>
+          </label>
+          <label class="choice roofer">
+            <input type="radio" name="roofer" value="prairie" />
+            <span class="body">
+              <span class="name">Prairie Peak Roofing</span>
+              <span class="meta">Mandan · fictional · 6% under the anchor</span>
+            </span>
+            <span class="ask" data-ask="prairie">$13,470</span>
+          </label>
+          <label class="choice roofer">
+            <input type="radio" name="roofer" value="ridgeco" />
+            <span class="body">
+              <span class="name">Missouri Ridge Exteriors</span>
+              <span class="meta">Bismarck · fictional · 7% over the anchor</span>
+            </span>
+            <span class="ask" data-ask="ridgeco">$15,330</span>
+          </label>
+        </div>
+      </section>
+
+      <section id="lock" hidden aria-labelledby="h-lock">
+        <p class="who">Homeowner</p>
+        <h1 id="h-lock">Lock the price</h1>
+        <p class="lead">In the product, this is the homeowner saying yes. On this page, locking does not charge a card and does not send a message.</p>
+        <ul class="recap">
+          <li><span class="k">Address</span><span class="v" id="recapAddress"></span></li>
+          <li><span class="k">Roof</span><span class="v">24.7 sq · 6/12 · medium</span></li>
+          <li><span class="k">Shingle</span><span class="v" id="recapShingle"></span></li>
+          <li><span class="k">Roofer</span><span class="v" id="recapRoofer"></span></li>
+          <li><span class="k">Example price</span><span class="v" id="recapPrice"></span></li>
+        </ul>
+        <p class="locked-flag" id="lockedFlag" hidden>Example price locked on this phone. Still nothing sent, nothing charged.</p>
+        <p class="note">The roofer’s screen is next. You can go back and change the shingle; that clears the lock.</p>
+      </section>
+
+      <section id="job" hidden aria-labelledby="h-job">
+        <p class="who">Roofer’s phone</p>
+        <h1 id="h-job">A signed job arrived</h1>
+        <p class="lead" id="jobLead">Same house, on the roofer’s phone.</p>
+        <article class="job" id="jobCard">
+          <span class="tag">Signed · example</span>
+          <h2 id="jobAddress"></h2>
+          <p class="scope" id="jobScope"></p>
+          <p class="job-price" id="jobPrice"></p>
+        </article>
+        <div id="jobEmpty" hidden class="note">No signed job yet. Go back and lock the example price.</div>
+
+        <h2>Hours saved vs a normal lead</h2>
+        <div class="hours">
+          <div class="bar-row">
+            <span>Normal lead</span>
+            <span class="track"><i style="width:100%"></i></span>
+            <span>4 hr</span>
+          </div>
+          <div class="bar-row">
+            <span>This job</span>
+            <span class="track"><i class="short" style="width:6.25%"></i></span>
+            <span>15 min</span>
+          </div>
+        </div>
+        <p class="fine"><b>4 hr − 15 min = 3 hr 45 min</b> on this example. Not a time study.</p>
+
+        <h2>The 5% fee</h2>
+        <table class="fee">
+          <tbody>
+            <tr><th scope="row">Locked price</th><td id="feePrice">—</td></tr>
+            <tr><th scope="row">ClickRoof fee, 5%</th><td id="feeFee">—</td></tr>
+            <tr><th scope="row">Listing</th><td>$0</td></tr>
+            <tr class="keep"><th scope="row">Roofer keeps</th><td id="feeKeeps">—</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">Listing is free. The 5% is only on a signed job. Fee rounded to the dollar.</p>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Walkthrough">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="go">Find the roof</button>
+    </nav>
+  </div>
+
+  <noscript>
+    <p style="max-width:430px;margin:16px auto;font-family:sans-serif;">This walkthrough needs JavaScript in the browser. It still does not call a server.</p>
+  </noscript>
+
+  <script>
+    /* Example rates only. Not invoice prices.
+       1 square = 100 sq ft. Anchor = squares × rate + add-ons.
+       Other roofers are a percent off that anchor, then rounded to $10.
+       Fee = 5% of the locked price, rounded to the nearest dollar. */
+    var SQUARES = 24.7;
+    var EXAMPLE = "412 Example Lane, Bismarck, ND 58501";
+    var SHINGLES = {
+      three: { name: "3-tab asphalt", rate: 450 },
+      arch: { name: "Architectural", rate: 580 },
+      impact: { name: "Impact-resistant", rate: 740 }
+    };
+    var ROOFERS = {
+      capital: { name: "Capital Exteriors", adj: 1, adjLabel: "" },
+      prairie: { name: "Prairie Peak Roofing", adj: 0.94, adjLabel: ", then 6% under the anchor" },
+      ridgeco: { name: "Missouri Ridge Exteriors", adj: 1.07, adjLabel: ", then 7% over the anchor" }
+    };
+    var STEPS = [
+      { id: "address", name: "Address", who: "homeowner", next: "Find the roof" },
+      { id: "roof", name: "Roof", who: "homeowner", next: "Pick a shingle" },
+      { id: "shingle", name: "Shingle", who: "homeowner", next: "See the price" },
+      { id: "price", name: "Price", who: "homeowner", next: "Review the lock" },
+      { id: "lock", name: "Lock", who: "homeowner", next: "Lock example price" },
+      { id: "job", name: "Signed job", who: "roofer", next: "Start over" }
+    ];
+
+    var state = {
+      step: 0,
+      address: EXAMPLE,
+      shingle: "arch",
+      ice: false,
+      ridge: false,
+      roofer: "capital",
+      locked: false,
+      snapshot: null
+    };
+    var booted = false;
+    var shownStep = -1;
+
+    function money(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function priceFor(rooferId) {
+      var sh = SHINGLES[state.shingle];
+      var raw = SQUARES * sh.rate;
+      var extras = [];
+      if (state.ice) { raw += 680; extras.push("ice and water shield"); }
+      if (state.ridge) { raw += 390; extras.push("ridge vent"); }
+      var roofer = ROOFERS[rooferId];
+      var price = Math.round((raw * roofer.adj) / 10) * 10;
+      var fee = Math.round(price * 0.05);
+      return {
+        price: price,
+        fee: fee,
+        keeps: price - fee,
+        shingle: sh.name,
+        rate: sh.rate,
+        extras: extras,
+        roofer: roofer,
+        raw: raw
+      };
+    }
+
+    function formula(q) {
+      var parts = [SQUARES + " × $" + q.rate.toLocaleString("en-US")];
+      if (state.ice) parts.push("$680 ice and water");
+      if (state.ridge) parts.push("$390 ridge vent");
+      return "Example math: " + parts.join(" + ") + q.roofer.adjLabel + ". Rounded to the nearest $10.";
+    }
+
+    function scope(q) {
+      var line = q.shingle + " · 24.7 sq · 6/12";
+      if (q.extras.length) line += " · " + q.extras.join(", ");
+      return line;
+    }
+
+    function clearLock() {
+      state.locked = false;
+      state.snapshot = null;
+    }
+
+    function readForm() {
+      state.address = document.getElementById("addressInput").value;
+      var shingle = document.querySelector('input[name="shingle"]:checked');
+      var roofer = document.querySelector('input[name="roofer"]:checked');
+      var nextShingle = shingle ? shingle.value : "arch";
+      var nextIce = document.getElementById("ice").checked;
+      var nextRidge = document.getElementById("ridge").checked;
+      var nextRoofer = roofer ? roofer.value : "capital";
+      if (nextShingle !== state.shingle || nextIce !== state.ice || nextRidge !== state.ridge || nextRoofer !== state.roofer) {
+        clearLock();
+      }
+      state.shingle = nextShingle;
+      state.ice = nextIce;
+      state.ridge = nextRidge;
+      state.roofer = nextRoofer;
+    }
+
+    function writeForm() {
+      document.getElementById("addressInput").value = state.address;
+      document.querySelector('input[name="shingle"][value="' + state.shingle + '"]').checked = true;
+      document.querySelector('input[name="roofer"][value="' + state.roofer + '"]').checked = true;
+      document.getElementById("ice").checked = state.ice;
+      document.getElementById("ridge").checked = state.ridge;
+    }
+
+    function render() {
+      var step = STEPS[state.step];
+      document.body.dataset.who = step.who;
+      STEPS.forEach(function (s, i) {
+        document.getElementById(s.id).hidden = i !== state.step;
+      });
+      var segs = document.querySelectorAll("#meter li");
+      segs.forEach(function (li, i) {
+        li.className = i < state.step ? "done" : i === state.step ? "on" : "";
+      });
+      document.getElementById("meterCaption").innerHTML =
+        "<b>" + (state.step + 1) + " of 6</b> · " + step.name;
+
+      var q = priceFor(state.roofer);
+      document.getElementById("heroPrice").textContent = money(q.price);
+      document.getElementById("formula").textContent = formula(q);
+      Object.keys(ROOFERS).forEach(function (id) {
+        document.querySelector('[data-ask="' + id + '"]').textContent = money(priceFor(id).price);
+      });
+
+      document.getElementById("recapAddress").textContent = state.address.trim() || "—";
+      document.getElementById("recapShingle").textContent =
+        q.shingle + (q.extras.length ? " · " + q.extras.join(", ") : "");
+      document.getElementById("recapRoofer").textContent = q.roofer.name;
+      document.getElementById("recapPrice").textContent = money(q.price);
+      document.getElementById("lockedFlag").hidden = !state.locked;
+
+      var snap = state.snapshot;
+      document.getElementById("jobCard").hidden = !snap;
+      document.getElementById("jobEmpty").hidden = !!snap;
+      if (snap) {
+        document.getElementById("jobAddress").textContent = snap.address || state.address.trim();
+        document.getElementById("jobScope").textContent = scope(snap) + " · " + snap.roofer.name;
+        document.getElementById("jobPrice").textContent = money(snap.price) + " locked";
+        document.getElementById("feePrice").textContent = money(snap.price);
+        document.getElementById("feeFee").textContent = money(snap.fee);
+        document.getElementById("feeKeeps").textContent = money(snap.keeps);
+      } else {
+        document.getElementById("feePrice").textContent = "—";
+        document.getElementById("feeFee").textContent = "—";
+        document.getElementById("feeKeeps").textContent = "—";
+      }
+
+      document.getElementById("back").disabled = state.step === 0;
+      var next = document.getElementById("next");
+      if (step.id === "lock" && state.locked) next.textContent = "See the roofer’s phone";
+      else next.textContent = step.next;
+      var addressMissing = state.step === 0 && !state.address.trim();
+      next.disabled = addressMissing;
+
+      var stepChanged = shownStep !== state.step;
+      shownStep = state.step;
+      if (booted && stepChanged) {
+        var heading = document.querySelector("section:not([hidden]) h1");
+        heading.setAttribute("tabindex", "-1");
+        heading.focus();
+        window.scrollTo(0, 0);
+      }
+      booted = true;
+    }
+
+    function go(index) {
+      state.step = index;
+      var id = STEPS[index].id;
+      if (location.hash !== "#" + id) location.hash = id;
+      render();
+    }
+
+    function onNext() {
+      readForm();
+      var id = STEPS[state.step].id;
+      if (id === "address" && !state.address.trim()) {
+        document.getElementById("addressError").textContent = "Add an address, or use the example.";
+        return;
+      }
+      document.getElementById("addressError").textContent = "";
+      if (id === "lock") {
+        if (!state.locked) {
+          state.locked = true;
+          state.snapshot = priceFor(state.roofer);
+          state.snapshot.address = state.address.trim();
+        }
+        go(5);
+        return;
+      }
+      if (id === "job") {
+        state.address = EXAMPLE;
+        state.shingle = "arch";
+        state.ice = false;
+        state.ridge = false;
+        state.roofer = "capital";
+        clearLock();
+        writeForm();
+        go(0);
+        return;
+      }
+      go(state.step + 1);
+    }
+
+    function onBack() {
+      if (state.step === 0) return;
+      readForm();
+      go(state.step - 1);
+    }
+
+    window.addEventListener("hashchange", function () {
+      var i = STEPS.findIndex(function (s) { return s.id === location.hash.slice(1); });
+      if (i < 0) return;
+      state.step = i;
+      render();
+    });
+
+    document.getElementById("next").addEventListener("click", onNext);
+    document.getElementById("back").addEventListener("click", onBack);
+    document.getElementById("useExample").addEventListener("click", function () {
+      state.address = EXAMPLE;
+      document.getElementById("addressInput").value = EXAMPLE;
+      if (state.snapshot && state.snapshot.address !== EXAMPLE) clearLock();
+      document.getElementById("addressError").textContent = "";
+      document.getElementById("next").disabled = false;
+    });
+    document.getElementById("addressInput").addEventListener("input", function () {
+      state.address = this.value;
+      if (state.snapshot && this.value.trim() !== state.snapshot.address) clearLock();
+      var missing = !this.value.trim();
+      document.getElementById("next").disabled = state.step === 0 && missing;
+      if (!missing) document.getElementById("addressError").textContent = "";
+    });
+    document.getElementById("addressInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") onNext();
+    });
+    ["ice", "ridge"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () {
+        readForm();
+        render();
+      });
+    });
+    document.querySelectorAll('input[name="shingle"], input[name="roofer"]').forEach(function (el) {
+      el.addEventListener("change", function () {
+        readForm();
+        render();
+      });
+    });
+
+    var start = STEPS.findIndex(function (s) { return s.id === location.hash.slice(1); });
+    state.step = start >= 0 ? start : 0;
+    if (start < 0) history.replaceState(null, "", "#address");
+    render();
+  </script>
+</body>
+</html>
